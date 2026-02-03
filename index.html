@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Message for You ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --glass: rgba(255, 255, 255, 0.2);
+            --border: rgba(255, 255, 255, 0.3);
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, #ff758c 0%, #ff7eb3 100%);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* Animated Heart Background */
+        .bg-hearts {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1;
+        }
+
+        /* Main Glass Card */
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--border);
+            padding: 2.5rem 1.5rem;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            text-align: center;
+            z-index: 10;
+            width: 85%;
+            max-width: 400px;
+            transition: all 0.5s ease;
+        }
+
+        h1 { color: white; font-size: 1.8rem; margin-bottom: 1rem; text-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        p { color: white; font-size: 0.9rem; opacity: 0.9; }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            min-height: 100px;
+            align-items: center;
+        }
+
+        button {
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn { background: white; color: var(--primary); z-index: 20; }
+        #noBtn { background: var(--primary); color: white; position: relative; white-space: nowrap; }
+
+        /* Success & Coupon Styles */
+        .hidden { display: none; }
+        
+        #countdown {
+            margin: 20px 0;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .time-box { background: rgba(255,255,255,0.2); padding: 8px; border-radius: 12px; border: 1px solid var(--border); }
+        .time-val { display: block; font-size: 1.1rem; font-weight: bold; color: white; }
+        .time-label { font-size: 0.6rem; text-transform: uppercase; color: white; }
+
+        #coupon {
+            margin-top: 20px;
+            padding: 20px;
+            border: 2px dashed #fff;
+            border-radius: 20px;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0.2));
+            position: relative;
+        }
+
+        .tag {
+            position: absolute;
+            top: -10px; right: -10px;
+            background: white; color: var(--primary);
+            padding: 4px 12px; font-size: 0.7rem; font-weight: bold;
+            transform: rotate(15deg); border-radius: 5px;
+        }
+
+        #music-player { display: none; }
+    </style>
+</head>
+<body onclick="playMusic()">
+
+    <canvas class="bg-hearts" id="canvas"></canvas>
+
+    <iframe id="music-player" 
+        src="https://www.youtube.com/embed/2Vv-BfVoq4g?enablejsapi=1" 
+        allow="autoplay">
+    </iframe>
+
+    <div class="container" id="mainCard">
+        <h1>Will you be my Valentine? ❤️</h1>
+        <p>(Tap anywhere for a surprise 🎵)</p>
+        <div class="btn-container">
+            <button id="yesBtn">Yes!</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="successCard">
+        <h1 style="font-size: 1.5rem;">Yay! I'll see you on the 14th! 🥰</h1>
+        
+        <div id="countdown">
+            <div class="time-box"><span id="days" class="time-val">00</span><span class="time-label">Days</span></div>
+            <div class="time-box"><span id="hours" class="time-val">00</span><span class="time-label">Hrs</span></div>
+            <div class="time-box"><span id="mins" class="time-val">00</span><span class="time-label">Mins</span></div>
+            <div class="time-box"><span id="secs" class="time-val">00</span><span class="time-label">Secs</span></div>
+        </div>
+
+        <div id="coupon">
+            <div class="tag">VIP ACCESS</div>
+            <span style="font-size: 0.7rem; color: white; text-transform: uppercase;">Official Voucher</span>
+            <h2 style="color: white; margin: 5px 0;">🛍️ SHOPPING SPREE</h2>
+            <p style="font-size: 0.75rem; line-height: 1.4;">Redeemable for one full day of shopping and whatever your heart desires!</p>
+            <button onclick="alert('Voucher Saved! 📸 Take a screenshot!')" 
+                    style="margin-top: 10px; padding: 8px 20px; font-size: 0.8rem; background: white; color: var(--primary);">
+                CLAIM VOUCHER
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 1. Music Logic
+        let musicStarted = false;
+        function playMusic() {
+            if (!musicStarted) {
+                const player = document.getElementById('music-player');
+                player.src += "&autoplay=1";
+                musicStarted = true;
+            }
+        }
+
+        // 2. Floating Hearts Canvas
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const hearts = [];
+        class Heart {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 100;
+                this.size = Math.random() * 10 + 5;
+                this.speed = Math.random() * 1.5 + 0.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.bezierCurveTo(this.x - this.size/2, this.y - this.size/2, this.x - this.size, this.y + this.size/3, this.x, this.y + this.size);
+                ctx.bezierCurveTo(this.x + this.size, this.y + this.size/3, this.x + this.size/2, this.y - this.size/2, this.x, this.y);
+                ctx.fill();
+            }
+            update() { this.y -= this.speed; if (this.y < -50) this.y = canvas.height + 100; }
+        }
+        for (let i = 0; i < 25; i++) hearts.push(new Heart());
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hearts.forEach(h => { h.update(); h.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // 3. No Button Phrases & Logic
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const phrases = ["No", "Are you sure?", "Really sure?", "Pookie please!", "Think again!", "Nice try haha!", "Click the white one!", "You're mean! :(", "Absolute last chance!"];
+        let phraseIndex = 0;
+        let yesSize = 1;
+
+        function moveNo() {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 30);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 30);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+            
+            phraseIndex = (phraseIndex + 1) % phrases.length;
+            noBtn.innerText = phrases[phraseIndex];
+            
+            yesSize += 0.3;
+            yesBtn.style.transform = `scale(${yesSize})`;
+        }
+        noBtn.addEventListener('mouseover', moveNo);
+        noBtn.addEventListener('click', moveNo);
+
+        // 4. Confetti Effect
+        function throwConfetti() {
+            const emojis = ['🛍️', '✨', '💖', '💎', '👗', '👜'];
+            for(let i=0; i
